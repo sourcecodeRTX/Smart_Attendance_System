@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Records - Smart Attendance System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-12">
+            <!-- Header -->
+            <div class="card border-info shadow-lg mb-4">
+                <div class="card-header bg-info text-white py-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-chart-line me-2"></i>Attendance Records
+                            </h2>
+                            <p class="mb-0 mt-2">View and download attendance history</p>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('attendance') }}" class="btn btn-light">
+                                <i class="fas fa-camera me-1"></i>Mark New Attendance
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="p-3">
+                                <h3 class="text-info mb-0">{{ files|length }}</h3>
+                                <small class="text-muted">Total Records</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3">
+                                <h3 class="text-success mb-0">CSV</h3>
+                                <small class="text-muted">File Format</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3">
+                                <h3 class="text-primary mb-0">Ready</h3>
+                                <small class="text-muted">System Status</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if files %}
+            <!-- Records List -->
+            <div class="card shadow">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-folder me-2"></i>Available Records
+                        </h5>
+                        <div>
+                            <input type="text" class="form-control" id="searchInput" 
+                                   placeholder="Search records..." style="width: 250px;">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="recordsTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th class="ps-4">#</th>
+                                    <th>Date</th>
+                                    <th>Filename</th>
+                                    <th>Created</th>
+                                    <th>File Size</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file in files %}
+                                <tr class="record-row">
+                                    <td class="ps-4">{{ loop.index }}</td>
+                                    <td>
+                                        <span class="badge bg-primary fs-6">
+                                            {{ file.name.split('_')[1].split('.')[0] if '_' in file.name }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-file-csv text-success me-2"></i>
+                                            <span class="fw-medium">{{ file.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td>{{ file.date }}</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">{{ file.size }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ url_for('view_attendance', filename=file.name) }}" 
+                                               class="btn btn-outline-primary">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </a>
+                                            <a href="{{ url_for('download_file', filename=file.name) }}" 
+                                               class="btn btn-outline-success">
+                                                <i class="fas fa-download me-1"></i>Download
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            {% else %}
+            <!-- Empty State -->
+            <div class="card text-center shadow">
+                <div class="card-body py-5">
+                    <i class="fas fa-chart-line text-muted mb-4" style="font-size: 4rem;"></i>
+                    <h4 class="text-muted mb-3">No Attendance Records Found</h4>
+                    <p class="text-muted mb-4">
+                        Start marking attendance to generate records that you can view and download here.
+                    </p>
+                    <a href="{{ url_for('attendance') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-camera me-2"></i>Mark First Attendance
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Quick Actions -->
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card border-primary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-camera text-primary mb-3" style="font-size: 2rem;"></i>
+                            <h5>Mark Attendance</h5>
+                            <p class="text-muted small">Upload group photo to mark attendance</p>
+                            <a href="{{ url_for('attendance') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-camera me-1"></i>Start Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card border-success">
+                        <div class="card-body text-center">
+                            <i class="fas fa-users text-success mb-3" style="font-size: 2rem;"></i>
+                            <h5>View Students</h5>
+                            <p class="text-muted small">Manage registered students database</p>
+                            <a href="{{ url_for('students') }}" class="btn btn-outline-success">
+                                <i class="fas fa-users me-1"></i>View All
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card border-warning">
+                        <div class="card-body text-center">
+                            <i class="fas fa-user-plus text-warning mb-3" style="font-size: 2rem;"></i>
+                            <h5>Add Student</h5>
+                            <p class="text-muted small">Register new student with photo</p>
+                            <a href="{{ url_for('register') }}" class="btn btn-outline-warning">
+                                <i class="fas fa-plus me-1"></i>Register
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Instructions -->
+            <div class="card mt-4 border-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-info-circle me-2"></i>How to Use Attendance Records
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-eye text-primary" style="font-size: 1.5rem;"></i>
+                                <h6 class="mt-2 small">View Online</h6>
+                                <small class="text-muted">Click "View" to see details in browser</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-download text-success" style="font-size: 1.5rem;"></i>
+                                <h6 class="mt-2 small">Download CSV</h6>
+                                <small class="text-muted">Download for Excel or other apps</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-search text-info" style="font-size: 1.5rem;"></i>
+                                <h6 class="mt-2 small">Search Records</h6>
+                                <small class="text-muted">Use search box to find specific dates</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-calendar text-warning" style="font-size: 1.5rem;"></i>
+                                <h6 class="mt-2 small">Daily Files</h6>
+                                <small class="text-muted">One file per day with timestamp</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Search functionality
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    const searchValue = this.value.toLowerCase();
+    const rows = document.querySelectorAll('.record-row');
+    
+    rows.forEach(row => {
+        const filename = row.cells[2].textContent.toLowerCase();
+        const date = row.cells[3].textContent.toLowerCase();
+        
+        if (filename.includes(searchValue) || date.includes(searchValue)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+
+// Table row hover effect
+document.querySelectorAll('.record-row').forEach(row => {
+    row.addEventListener('mouseenter', function() {
+        this.style.backgroundColor = '#f8f9fa';
+    });
+    
+    row.addEventListener('mouseleave', function() {
+        this.style.backgroundColor = '';
+    });
+});
+
+// Download confirmation
+document.querySelectorAll('a[href*="download"]').forEach(link => {
+    link.addEventListener('click', function(e) {
+        const filename = this.getAttribute('href').split('/').pop();
+        if (!confirm(`Download ${filename}?`)) {
+            e.preventDefault();
+        }
+    });
+});
+
+// Auto-refresh every 30 seconds if there are no records
+{% if not files %}
+setTimeout(function() {
+    location.reload();
+}, 30000);
+{% endif %}
+</script>
+{% endblock %}

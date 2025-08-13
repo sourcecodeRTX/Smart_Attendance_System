@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance - Smart Attendance System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-success text-white text-center py-4">
+                    <h2 class="mb-0">
+                        <i class="fas fa-camera me-2"></i>Mark Attendance
+                    </h2>
+                    <p class="mb-0 mt-2">Upload a group photo to automatically mark attendance</p>
+                </div>
+                
+                <div class="card-body p-5">
+                    <form method="POST" enctype="multipart/form-data" id="attendanceForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label for="group_photo" class="form-label fw-bold">
+                                        <i class="fas fa-users me-1"></i>Group Photo
+                                    </label>
+                                    <input type="file" class="form-control form-control-lg" id="group_photo" 
+                                           name="group_photo" accept="image/*" required 
+                                           onchange="previewImage(this, 'imagePreview')">
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Upload a clear classroom/group photo (JPG, JPEG, PNG)
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-warning">
+                                    <h6 class="fw-bold mb-2">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>Photo Guidelines:
+                                    </h6>
+                                    <ul class="mb-0 small">
+                                        <li>Ensure good lighting and clear visibility</li>
+                                        <li>All faces should be facing the camera</li>
+                                        <li>Minimum distance of 3 feet from camera</li>
+                                        <li>Avoid shadows on faces</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-eye me-1"></i>Photo Preview
+                                    </label>
+                                    <div id="imagePreview" class="border border-2 border-dashed rounded-3 p-4 text-center" 
+                                         style="min-height: 300px; background-color: #f8f9fa;">
+                                        <i class="fas fa-image text-muted" style="font-size: 3rem;"></i>
+                                        <p class="text-muted mt-2 mb-0">Group photo preview will appear here</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                            <button type="submit" class="btn btn-success btn-lg px-5">
+                                <i class="fas fa-check-circle me-2"></i>Process Attendance
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- How It Works Card -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-cogs me-2"></i>How Attendance Processing Works
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-search text-primary" style="font-size: 2rem;"></i>
+                                <h6 class="mt-2">Face Detection</h6>
+                                <small class="text-muted">Finds all faces in photo</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-fingerprint text-success" style="font-size: 2rem;"></i>
+                                <h6 class="mt-2">Face Recognition</h6>
+                                <small class="text-muted">Matches with database</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-check text-info" style="font-size: 2rem;"></i>
+                                <h6 class="mt-2">Mark Present</h6>
+                                <small class="text-muted">Updates attendance record</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-file-csv text-warning" style="font-size: 2rem;"></i>
+                                <h6 class="mt-2">Generate Report</h6>
+                                <small class="text-muted">Creates CSV file</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Stats Card -->
+            <div class="card mt-4 border-primary">
+                <div class="card-body text-center">
+                    <h5 class="card-title text-primary">
+                        <i class="fas fa-info-circle me-2"></i>System Status
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="p-3">
+                                <h4 class="text-primary mb-0" id="studentCount">Loading...</h4>
+                                <small class="text-muted">Registered Students</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3">
+                                <h4 class="text-success mb-0">Ready</h4>
+                                <small class="text-muted">System Status</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="{{ url_for('students') }}" class="btn btn-outline-primary btn-sm me-2">
+                            <i class="fas fa-users me-1"></i>View Students
+                        </a>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-user-plus me-1"></i>Add Student
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Load student count
+fetch('/students')
+    .then(() => {
+        // This is a simple implementation - in a real app, you'd have an API endpoint
+        document.getElementById('studentCount').textContent = 'Check Students Page';
+    })
+    .catch(() => {
+        document.getElementById('studentCount').textContent = 'N/A';
+    });
+
+// Form validation and loading state
+document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+    const photo = document.getElementById('group_photo').files[0];
+    
+    if (!photo) {
+        e.preventDefault();
+        alert('Please upload a group photo.');
+        return false;
+    }
+    
+    if (photo.size > 16 * 1024 * 1024) { // 16MB
+        e.preventDefault();
+        alert('Photo size should be less than 16MB.');
+        return false;
+    }
+    
+    // Show loading state
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing Attendance...';
+    submitBtn.disabled = true;
+    
+    // Show progress message
+    const alertDiv = document.createElement('div');
+    alertDiv.className = 'alert alert-info mt-3';
+    alertDiv.innerHTML = `
+        <i class="fas fa-info-circle me-2"></i>
+        <strong>Processing your photo...</strong> This may take a few moments depending on the number of faces detected.
+    `;
+    e.target.appendChild(alertDiv);
+});
+
+// Reset form function
+function resetForm() {
+    document.getElementById('attendanceForm').reset();
+    document.getElementById('imagePreview').innerHTML = 
+        '<i class="fas fa-image text-muted" style="font-size: 3rem;"></i>' +
+        '<p class="text-muted mt-2 mb-0">Group photo preview will appear here</p>';
+}
+</script>
+{% endblock %}

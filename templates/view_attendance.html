@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}View Attendance - Smart Attendance System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="card border-primary shadow-lg mb-4">
+                <div class="card-header bg-primary text-white py-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-file-csv me-2"></i>Attendance Report
+                            </h2>
+                            <p class="mb-0 mt-2">{{ filename }}</p>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('download_file', filename=filename) }}" class="btn btn-light me-2">
+                                <i class="fas fa-download me-1"></i>Download CSV
+                            </a>
+                            <a href="{{ url_for('records') }}" class="btn btn-outline-light">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Records
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    {% set present_count = attendance_data | selectattr('Status', 'equalto', 'Present') | list | length %}
+                    {% set total_students = attendance_data | length %}
+                    
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="p-3">
+                                <h3 class="text-success mb-0">{{ present_count }}</h3>
+                                <small class="text-muted">Present</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3">
+                                <h3 class="text-danger mb-0">{{ total_students - present_count }}</h3>
+                                <small class="text-muted">Absent</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3">
+                                <h3 class="text-primary mb-0">{{ total_students }}</h3>
+                                <small class="text-muted">Total Students</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3">
+                                <h3 class="text-info mb-0">{{ ((present_count / total_students) * 100) | round(1) }}%</h3>
+                                <small class="text-muted">Attendance Rate</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="searchInput" 
+                                       placeholder="Search by name or roll number...">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex gap-2">
+                                <select class="form-select" id="statusFilter">
+                                    <option value="">All Status</option>
+                                    <option value="Present">Present Only</option>
+                                    <option value="Absent">Absent Only</option>
+                                </select>
+                                <button class="btn btn-outline-secondary" onclick="exportToCSV()">
+                                    <i class="fas fa-file-export me-1"></i>Export
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Attendance Table -->
+            <div class="card shadow">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list me-2"></i>Detailed Attendance
+                        </h5>
+                        <span class="badge bg-primary fs-6" id="recordCount">{{ attendance_data|length }} Records</span>
+                    </div>
+                </div>
+                
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="attendanceTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th class="ps-4">#</th>
+                                    <th>
+                                        <a href="#" onclick="sortTable(1)" class="text-white text-decoration-none">
+                                            Roll Number <i class="fas fa-sort ms-1"></i>
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="#" onclick="sortTable(2)" class="text-white text-decoration-none">
+                                            Student Name <i class="fas fa-sort ms-1"></i>
+                                        </a>
+                                    </th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>
+                                        <a href="#" onclick="sortTable(5)" class="text-white text-decoration-none">
+                                            Status <i class="fas fa-sort ms-1"></i>
+                                        </a>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in attendance_data %}
+                                <tr class="attendance-row">
+                                    <td class="ps-4">{{ loop.index }}</td>
+                                    <td>
+                                        <span class="badge bg-primary fs-6">{{ record.Roll_Number }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                                 style="width: 40px; height: 40px;">
+                                                <i class="fas fa-user text-muted"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold">{{ record.Name }}</div>
+                                                <small class="text-muted">ID: {{ record.Roll_Number }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ record.Date }}</td>
+                                    <td>{{ record.Time }}</td>
+                                    <td>
+                                        {% if record.Status == 'Present' %}
+                                            <span class="badge bg-success fs-6">
+                                                <i class="fas fa-check me-1"></i>Present
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger fs-6">
+                                                <i class="fas fa-times me-1"></i>Absent
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Summary Card -->
+            <div class="card mt-4 border-info">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6 class="mb-1">
+                                <i class="fas fa-info-circle text-info me-2"></i>Report Summary
+                            </h6>
+                            <p class="text-muted mb-0">
+                                <strong>File:</strong> {{ filename }}<br>
+                                <strong>Total Records:</strong> {{ attendance_data|length }}<br>
+                                <strong>Date Range:</strong> {{ attendance_data[0].Date if attendance_data else 'N/A' }}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex gap-2 justify-content-end">
+                                <a href="{{ url_for('download_file', filename=filename) }}" class="btn btn-success">
+                                    <i class="fas fa-download me-1"></i>Download
+                                </a>
+                                <button class="btn btn-outline-primary" onclick="window.print()">
+                                    <i class="fas fa-print me-1"></i>Print
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let originalRows = [];
+
+// Store original table rows
+document.addEventListener('DOMContentLoaded', function() {
+    const tbody = document.querySelector('#attendanceTable tbody');
+    originalRows = Array.from(tbody.children);
+});
+
+// Search functionality
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    filterTable();
+});
+
+// Status filter
+document.getElementById('statusFilter').addEventListener('change', function() {
+    filterTable();
+});
+
+function filterTable() {
+    const searchValue = document.getElementById('searchInput').value.toLowerCase();
+    const statusValue = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('.attendance-row');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        const name = row.cells[2].textContent.toLowerCase();
+        const rollNumber = row.cells[1].textContent.toLowerCase();
+        const status = row.cells[5].textContent.trim();
+        
+        const matchesSearch = name.includes(searchValue) || rollNumber.includes(searchValue);
+        const matchesStatus = !statusValue || status.includes(statusValue);
+        
+        if (matchesSearch && matchesStatus) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    document.getElementById('recordCount').textContent = `${visibleCount} Records`;
+}
+
+// Sort table functionality
+function sortTable(columnIndex) {
+    const table = document.getElementById('attendanceTable');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.children);
+    
+    rows.sort((a, b) => {
+        const aValue = a.cells[columnIndex].textContent.trim();
+        const bValue = b.cells[columnIndex].textContent.trim();
+        return aValue.localeCompare(bValue);
+    });
+    
+    // Clear tbody and append sorted rows
+    tbody.innerHTML = '';
+    rows.forEach((row, index) => {
+        row.cells[0].textContent = index + 1; // Update row numbers
+        tbody.appendChild(row);
+    });
+}
+
+// Export to CSV
+function exportToCSV() {
+    const table = document.getElementById('attendanceTable');
+    const rows = table.querySelectorAll('tr:not([style*="display: none"])');
+    let csv = [];
+    
+    // Get headers
+    const headers = [];
+    rows[0].querySelectorAll('th').forEach(th => {
+        headers.push(th.textContent.replace(/\s+/g, ' ').trim());
+    });
+    csv.push(headers.join(','));
+    
+    // Get data rows
+    for (let i = 1; i < rows.length; i++) {
+        const row = [];
+        rows[i].querySelectorAll('td').forEach(td => {
+            row.push('"' + td.textContent.replace(/\s+/g, ' ').trim() + '"');
+        });
+        csv.push(row.join(','));
+    }
+    
+    // Download
+    const csvContent = csv.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `filtered_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Table row hover effect
+document.querySelectorAll('.attendance-row').forEach(row => {
+    row.addEventListener('mouseenter', function() {
+        this.style.backgroundColor = '#f8f9fa';
+    });
+    
+    row.addEventListener('mouseleave', function() {
+        this.style.backgroundColor = '';
+    });
+});
+
+// Print styles
+window.addEventListener('beforeprint', function() {
+    document.body.style.visibility = 'hidden';
+    document.querySelector('.container').style.visibility = 'visible';
+});
+
+window.addEventListener('afterprint', function() {
+    document.body.style.visibility = 'visible';
+});
+</script>
+
+<style>
+@media print {
+    .btn, .card-header .btn, nav, footer {
+        display: none !important;
+    }
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .container {
+        max-width: 100% !important;
+    }
+}
+</style>
+{% endblock %}

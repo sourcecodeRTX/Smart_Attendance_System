@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-4">
+            <i class="fas fa-camera me-3"></i>Smart Attendance System
+        </h1>
+        <p class="lead mb-4">Automated attendance tracking using advanced face recognition technology</p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>Register Student
+                    </a>
+                    <a href="{{ url_for('attendance') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-camera me-2"></i>Mark Attendance
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-12">
+                <h2 class="fw-bold">Key Features</h2>
+                <p class="text-muted">Everything you need for modern attendance management</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h5 class="fw-bold">Student Registration</h5>
+                    <p class="text-muted">Easy student registration with photo upload and face encoding</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h5 class="fw-bold">Face Recognition</h5>
+                    <p class="text-muted">Advanced AI-powered face detection and recognition technology</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h5 class="fw-bold">Group Photos</h5>
+                    <p class="text-muted">Mark attendance for multiple students from a single classroom photo</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h5 class="fw-bold">Reports & Analytics</h5>
+                    <p class="text-muted">Comprehensive attendance reports with download functionality</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-lg-12 mb-4">
+                <h3 class="fw-bold">System Overview</h3>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 text-center p-4 border-primary">
+                    <div class="card-body">
+                        <i class="fas fa-users text-primary mb-3" style="font-size: 2rem;"></i>
+                        <h4 class="fw-bold text-primary">Students</h4>
+                        <p class="text-muted">Manage student database with face encodings</p>
+                        <a href="{{ url_for('students') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>View Students
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 text-center p-4 border-success">
+                    <div class="card-body">
+                        <i class="fas fa-camera text-success mb-3" style="font-size: 2rem;"></i>
+                        <h4 class="fw-bold text-success">Attendance</h4>
+                        <p class="text-muted">Quick and accurate attendance marking</p>
+                        <a href="{{ url_for('attendance') }}" class="btn btn-outline-success">
+                            <i class="fas fa-camera me-1"></i>Mark Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 text-center p-4 border-info">
+                    <div class="card-body">
+                        <i class="fas fa-chart-bar text-info mb-3" style="font-size: 2rem;"></i>
+                        <h4 class="fw-bold text-info">Records</h4>
+                        <p class="text-muted">View and download attendance reports</p>
+                        <a href="{{ url_for('records') }}" class="btn btn-outline-info">
+                            <i class="fas fa-download me-1"></i>View Records
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-12">
+                <h3 class="fw-bold">How It Works</h3>
+                <p class="text-muted">Simple 3-step process for automated attendance</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <span class="fw-bold fs-4">1</span>
+                    </div>
+                    <h5 class="fw-bold">Register Students</h5>
+                    <p class="text-muted">Upload student photos and details to create face encodings database</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <span class="fw-bold fs-4">2</span>
+                    </div>
+                    <h5 class="fw-bold">Upload Group Photo</h5>
+                    <p class="text-muted">Take a classroom photo and upload it to the attendance system</p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="text-center">
+                    <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                        <span class="fw-bold fs-4">3</span>
+                    </div>
+                    <h5 class="fw-bold">Get Results</h5>
+                    <p class="text-muted">System automatically marks attendance and generates reports</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

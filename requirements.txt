@@ -1,0 +1,21 @@
+# Core Flask framework
+Flask>=2.3.3,<3.0.0
+Werkzeug>=2.3.7,<3.0.0
+
+# Data processing and scientific computing
+numpy>=1.24.0,<2.0.0
+pandas>=2.1.0,<3.0.0
+
+# Computer vision
+opencv-python>=4.8.0,<5.0.0
+
+# Face recognition - InsightFace (99% accuracy)
+insightface>=0.7.3
+onnxruntime>=1.15.0
+
+# Image processing
+Pillow>=10.0.0,<11.0.0
+
+# Basic dependencies
+wheel>=0.41.0
+setuptools>=68.0.0

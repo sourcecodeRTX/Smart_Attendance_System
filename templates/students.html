@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}Students Database - Smart Attendance System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-12">
+            <!-- Header -->
+            <div class="card border-primary shadow-lg mb-4">
+                <div class="card-header bg-primary text-white py-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0">
+                                <i class="fas fa-users me-2"></i>Students Database
+                            </h2>
+                            <p class="mb-0 mt-2">Registered students with face recognition data</p>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('register') }}" class="btn btn-light">
+                                <i class="fas fa-user-plus me-1"></i>Add New Student
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-6">
+                            <div class="p-3">
+                                <h3 class="text-primary mb-0">{{ students|length }}</h3>
+                                <small class="text-muted">Total Registered Students</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3">
+                                <h3 class="text-success mb-0">Active</h3>
+                                <small class="text-muted">Database Status</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if students %}
+            <!-- Students List -->
+            <div class="card shadow">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list me-2"></i>Registered Students
+                        </h5>
+                        <div>
+                            <input type="text" class="form-control" id="searchInput" 
+                                   placeholder="Search students..." style="width: 250px;">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="studentsTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th class="ps-4">#</th>
+                                    <th>Roll Number</th>
+                                    <th>Student Name</th>
+                                    <th>Registration Status</th>
+                                    <th>Face Data</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                <tr class="student-row">
+                                    <td class="ps-4">{{ loop.index }}</td>
+                                    <td>
+                                        <span class="badge bg-primary fs-6">{{ student.roll_number }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                                 style="width: 45px; height: 45px;">
+                                                <i class="fas fa-user text-primary"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold">{{ student.name }}</div>
+                                                <small class="text-muted">ID: {{ student.roll_number }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success fs-6">
+                                            <i class="fas fa-check-circle me-1"></i>Registered
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info fs-6">
+                                            <i class="fas fa-fingerprint me-1"></i>Encoded
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-outline-primary btn-sm" 
+                                                onclick="viewStudentDetails('{{ student.name }}', '{{ student.roll_number }}')">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            {% else %}
+            <!-- Empty State -->
+            <div class="card text-center shadow">
+                <div class="card-body py-5">
+                    <i class="fas fa-users text-muted mb-4" style="font-size: 4rem;"></i>
+                    <h4 class="text-muted mb-3">No Students Registered Yet</h4>
+                    <p class="text-muted mb-4">
+                        Start by registering students to build your face recognition database.
+                    </p>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>Register First Student
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Quick Actions -->
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card border-success">
+                        <div class="card-body text-center">
+                            <i class="fas fa-user-plus text-success mb-3" style="font-size: 2rem;"></i>
+                            <h5>Add Student</h5>
+                            <p class="text-muted small">Register new student with photo</p>
+                            <a href="{{ url_for('register') }}" class="btn btn-outline-success">
+                                <i class="fas fa-plus me-1"></i>Register
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card border-primary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-camera text-primary mb-3" style="font-size: 2rem;"></i>
+                            <h5>Mark Attendance</h5>
+                            <p class="text-muted small">Upload group photo for attendance</p>
+                            <a href="{{ url_for('attendance') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-camera me-1"></i>Mark Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card border-info">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chart-line text-info mb-3" style="font-size: 2rem;"></i>
+                            <h5>View Records</h5>
+                            <p class="text-muted small">Check attendance history</p>
+                            <a href="{{ url_for('records') }}" class="btn btn-outline-info">
+                                <i class="fas fa-list me-1"></i>View All
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student Details Modal -->
+<div class="modal fade" id="studentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user me-2"></i>Student Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 80px; height: 80px;">
+                        <i class="fas fa-user text-primary" style="font-size: 2rem;"></i>
+                    </div>
+                    <h4 id="modalStudentName" class="mb-1"></h4>
+                    <p id="modalStudentRoll" class="text-muted mb-3"></p>
+                    
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="p-2">
+                                <small class="text-muted">Status</small>
+                                <div class="fw-bold text-success">
+                                    <i class="fas fa-check-circle me-1"></i>Active
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2">
+                                <small class="text-muted">Face Data</small>
+                                <div class="fw-bold text-info">
+                                    <i class="fas fa-fingerprint me-1"></i>Encoded
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Search functionality
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    const searchValue = this.value.toLowerCase();
+    const rows = document.querySelectorAll('.student-row');
+    
+    rows.forEach(row => {
+        const name = row.cells[2].textContent.toLowerCase();
+        const rollNumber = row.cells[1].textContent.toLowerCase();
+        
+        if (name.includes(searchValue) || rollNumber.includes(searchValue)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+
+// View student details
+function viewStudentDetails(name, rollNumber) {
+    document.getElementById('modalStudentName').textContent = name;
+    document.getElementById('modalStudentRoll').textContent = 'Roll Number: ' + rollNumber;
+    
+    const modal = new bootstrap.Modal(document.getElementById('studentModal'));
+    modal.show();
+}
+
+// Table row hover effect
+document.querySelectorAll('.student-row').forEach(row => {
+    row.addEventListener('mouseenter', function() {
+        this.style.backgroundColor = '#f8f9fa';
+    });
+    
+    row.addEventListener('mouseleave', function() {
+        this.style.backgroundColor = '';
+    });
+});
+</script>
+{% endblock %}
